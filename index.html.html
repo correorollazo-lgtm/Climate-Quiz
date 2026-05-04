@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Climate Justice Quiz 🌍</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    background: linear-gradient(135deg, #e1f5ee 0%, #f0faf6 50%, #e8f7f0 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(29,158,117,0.12), 0 2px 8px rgba(0,0,0,0.06);
+    max-width: 640px;
+    width: 100%;
+    padding: 2rem 2rem 2.5rem;
+  }
+
+  .quiz-header {
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+
+  .planet-icon { font-size: 56px; display: block; margin-bottom: 0.5rem; }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 900;
+    color: #0F6E56;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: #5a7a70;
+    margin-top: 0.35rem;
+  }
+
+  .credit {
+    font-size: 12px;
+    color: #9bb8b0;
+    margin-top: 0.25rem;
+  }
+
+  .streak-bar {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
+  .streak-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #e8f5f0;
+    border: 2px solid #c5e8dc;
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  .streak-dot.correct-dot { background: #1D9E75; border-color: #0F6E56; }
+  .streak-dot.wrong-dot   { background: #D85A30; border-color: #993C1D; }
+
+  .progress-wrap {
+    background: #e8f5f0;
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 0.4rem;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #1D9E75;
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: #7aab97;
+    text-align: right;
+    margin-bottom: 1.25rem;
+    font-weight: 700;
+  }
+
+  .question-card {
+    background: #f7fdfb;
+    border: 1.5px solid #c5e8dc;
+    border-radius: 14px;
+    padding: 1.25rem 1.25rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .q-num {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #1D9E75;
+    margin-bottom: 0.5rem;
+  }
+
+  .q-text {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1a3a30;
+    line-height: 1.4;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 480px) {
+    .options-grid { grid-template-columns: 1fr; }
+  }
+
+  .option-btn {
+    background: #f0faf6;
+    border: 2px solid #c5e8dc;
+    border-radius: 10px;
+    padding: 0.9rem 0.75rem;
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a3a30;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    line-height: 1.35;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: #1D9E75;
+    background: #d4f0e5;
+    transform: translateY(-1px);
+  }
+
+  .option-btn.correct       { background: #d4f0e5; border-color: #1D9E75; color: #0F6E56; }
+  .option-btn.wrong         { background: #FAECE7; border-color: #D85A30; color: #993C1D; }
+  .option-btn.reveal-correct{ background: #d4f0e5; border-color: #1D9E75; color: #0F6E56; opacity: 0.75; }
+  .option-btn:disabled      { cursor: default; }
+
+  .feedback-box {
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.55;
+    margin-bottom: 0.85rem;
+    display: none;
+  }
+
+  .feedback-box.show    { display: block; }
+  .feedback-box.correct-fb { background: #d4f0e5; color: #0F6E56; border: 1.5px solid #5DCAA5; }
+  .feedback-box.wrong-fb   { background: #FAECE7; color: #993C1D; border: 1.5px solid #F0997B; }
+
+  .next-btn {
+    display: none;
+    width: 100%;
+    background: #1D9E75;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.9rem;
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .next-btn.show   { display: block; }
+  .next-btn:hover  { background: #0F6E56; }
+  .next-btn:active { transform: scale(0.98); }
+
+  /* Score screen */
+  .score-screen { display: none; text-align: center; }
+  .score-screen.show { display: block; }
+
+  .score-emoji  { font-size: 72px; display: block; margin-bottom: 0.75rem; }
+  .score-title  { font-size: 26px; font-weight: 900; color: #0F6E56; margin-bottom: 0.5rem; }
+  .score-badge  {
+    display: inline-block;
+    background: #d4f0e5;
+    color: #0F6E56;
+    border-radius: 999px;
+    padding: 0.5rem 2rem;
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 0.75rem;
+  }
+  .score-sub { font-size: 15px; color: #5a7a70; margin-bottom: 1.5rem; }
+
+  .fact-cards { text-align: left; margin-bottom: 1.5rem; }
+
+  .fact-section-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #7aab97;
+    margin-bottom: 0.6rem;
+  }
+
+  .fact-card {
+    background: #f7fdfb;
+    border: 1.5px solid #c5e8dc;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 13px;
+    color: #5a7a70;
+    line-height: 1.55;
+  }
+
+  .fact-card strong {
+    color: #1a3a30;
+    font-weight: 800;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .restart-btn {
+    background: transparent;
+    border: 2px solid #1D9E75;
+    color: #1D9E75;
+    border-radius: 10px;
+    padding: 0.8rem 2.5rem;
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .restart-btn:hover { background: #d4f0e5; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="quiz-header">
+    <span class="planet-icon">🌍</span>
+    <h1>Climate Justice Quiz</h1>
+    <p class="subtitle">Can you help protect our planet? 10 questions to find out!</p>
+    <p class="credit">Created by Román Díaz — Climate Justice Course</p>
+  </div>
+
+  <div id="quiz-main">
+    <div class="streak-bar" id="streak-bar"></div>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progress-label">Question 1 of 10</div>
+
+    <div class="question-card">
+      <div class="q-num" id="q-num">Question 1</div>
+      <div class="q-text" id="q-text">Loading...</div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+    <div class="feedback-box" id="feedback-box"></div>
+    <button class="next-btn" id="next-btn">Next question →</button>
+  </div>
+
+  <div class="score-screen" id="score-screen">
+    <span class="score-emoji" id="score-emoji">🌟</span>
+    <div class="score-title" id="score-title">Climate Champion!</div>
+    <div class="score-badge" id="score-badge">10 / 10</div>
+    <div class="score-sub" id="score-sub">You're a climate hero!</div>
+    <div class="fact-cards" id="fact-cards"></div>
+    <button class="restart-btn" onclick="startQuiz()">Play again ↺</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "What is the main cause of climate change?",
+    opts: ["Burning fossil fuels", "Eating vegetables", "Playing video games", "Drinking water"],
+    correct: 0, emoji: "🏭",
+    explain: "Burning coal, oil and gas releases CO₂ into the air, trapping heat like a blanket around Earth."
+  },
+  {
+    q: "Which countries suffer the MOST from climate change effects, even though they pollute the least?",
+    opts: ["Wealthy countries like the USA", "Poor countries in Asia & Africa", "Countries near the North Pole", "Countries with big cities"],
+    correct: 1, emoji: "⚖️",
+    explain: "This is called climate injustice — poorer nations contribute little pollution but face the worst floods, droughts, and heat waves."
+  },
+  {
+    q: "What does 'climate justice' mean?",
+    opts: ["Making sure rain falls equally", "Putting polluters in jail", "Fairly sharing climate responsibilities and protecting vulnerable people", "Turning off all air conditioners"],
+    correct: 2, emoji: "✊",
+    explain: "Climate justice means the people and countries most affected by climate change get support — and that polluters take responsibility."
+  },
+  {
+    q: "Which gas is the biggest cause of global warming?",
+    opts: ["Oxygen (O₂)", "Carbon dioxide (CO₂)", "Nitrogen (N₂)", "Helium (He)"],
+    correct: 1, emoji: "🌡️",
+    explain: "CO₂ from cars, factories, and power plants builds up in the atmosphere and traps the sun's heat."
+  },
+  {
+    q: "What is a 'tipping point' in climate science?",
+    opts: ["When a pizza tips over", "A point of no return — changes that can't be reversed", "When temperatures tip below freezing", "When scientists change their minds"],
+    correct: 1, emoji: "⚠️",
+    explain: "Tipping points are dangerous thresholds — like melting the Arctic ice — after which changes become unstoppable."
+  },
+  {
+    q: "What is 'environmental racism'?",
+    opts: ["When weather discriminates", "When certain communities face more pollution because of their race or income", "When animals are treated unfairly", "When rain avoids some cities"],
+    correct: 1, emoji: "🏘️",
+    explain: "Environmental racism means lower-income and minority communities are more often located near polluting factories or flood zones."
+  },
+  {
+    q: "Greenwashing means...",
+    opts: ["Washing your clothes in a green machine", "Pretending to be eco-friendly to get praise without real change", "Cleaning parks and forests", "A type of car wash"],
+    correct: 1, emoji: "🟢",
+    explain: "Companies sometimes use words like 'eco-friendly' as marketing tricks without making real change — that's greenwashing!"
+  },
+  {
+    q: "Which of these is a climate ACTION you can take?",
+    opts: ["Ignoring the news", "Eating more meat every day", "Voting and talking to others about climate policy", "Buying more plastic things"],
+    correct: 2, emoji: "📢",
+    explain: "Talking to people and supporting strong climate policies creates the BIGGEST change — bigger than individual habits alone!"
+  },
+  {
+    q: "The fashion industry produces about how much of global CO₂ emissions?",
+    opts: ["1%", "10%", "30%", "50%"],
+    correct: 1, emoji: "👕",
+    explain: "The textile industry generates around 10% of global emissions! Buying second-hand or repairing clothes makes a real difference."
+  },
+  {
+    q: "What does 'intersectionality' mean in climate justice?",
+    opts: ["A road junction near a wind farm", "How race, gender and income combine to affect how climate hits people", "When two rivers cross", "A type of solar panel"],
+    correct: 1, emoji: "🔗",
+    explain: "Intersectionality shows that climate change hits hardest for people already facing other inequalities — like poverty or discrimination."
+  }
+];
+
+let current = 0, score = 0, answered = false;
+
+function startQuiz() {
+  current = 0; score = 0; answered = false;
+  document.getElementById('quiz-main').style.display = 'block';
+  document.getElementById('score-screen').classList.remove('show');
+  buildStreakBar();
+  showQuestion();
+}
+
+function buildStreakBar() {
+  const bar = document.getElementById('streak-bar');
+  bar.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'streak-dot';
+    d.id = 'dot-' + i;
+    bar.appendChild(d);
+  });
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('q-num').textContent = 'Question ' + (current + 1);
+  document.getElementById('q-text').textContent = q.emoji + '  ' + q.q;
+  document.getElementById('progress-label').textContent = 'Question ' + (current + 1) + ' of ' + questions.length;
+  document.getElementById('progress-fill').style.width = ((current / questions.length) * 100) + '%';
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  document.getElementById('next-btn').className = 'next-btn';
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const btns = document.querySelectorAll('.option-btn');
+  const fb = document.getElementById('feedback-box');
+
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('reveal-correct');
+  });
+
+  if (idx === q.correct) {
+    score++;
+    btns[idx].classList.remove('reveal-correct');
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    fb.innerHTML = '✅ Correct! ' + q.explain;
+    document.getElementById('dot-' + current).classList.add('correct-dot');
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.className = 'feedback-box wrong-fb show';
+    fb.innerHTML = '❌ Not quite! ' + q.explain;
+    document.getElementById('dot-' + current).classList.add('wrong-dot');
+  }
+
+  const nb = document.getElementById('next-btn');
+  nb.className = 'next-btn show';
+  nb.textContent = current < questions.length - 1 ? 'Next question →' : 'See my results 🌍';
+}
+
+document.getElementById('next-btn').onclick = function() {
+  current++;
+  if (current < questions.length) showQuestion();
+  else showScore();
+};
+
+function showScore() {
+  document.getElementById('quiz-main').style.display = 'none';
+  document.getElementById('score-screen').classList.add('show');
+  document.getElementById('score-badge').textContent = score + ' / ' + questions.length;
+
+  let emoji, title, sub;
+  if (score >= 9)      { emoji = '🌟'; title = 'Climate Champion!';   sub = 'You know your stuff. Our planet is lucky to have you!'; }
+  else if (score >= 7) { emoji = '🌱'; title = 'Earth Hero!';          sub = 'Great knowledge — keep learning and keep acting!'; }
+  else if (score >= 5) { emoji = '🌍'; title = 'Climate Explorer!';    sub = 'A solid start! Every bit of learning helps the planet.'; }
+  else                 { emoji = '💡'; title = 'Keep Learning!';        sub = 'Climate justice is complex — and you\'re just getting started!'; }
+
+  document.getElementById('score-emoji').textContent = emoji;
+  document.getElementById('score-title').textContent = title;
+  document.getElementById('score-sub').textContent = sub;
+
+  const fc = document.getElementById('fact-cards');
+  fc.innerHTML = '<div class="fact-section-label">Key facts to remember</div>';
+  [
+    { t: 'Climate injustice is real', d: 'Poorer countries suffer the most from climate change, despite causing the least pollution.' },
+    { t: 'Fashion = 10% of emissions', d: 'Buy less, buy second-hand, repair what you have.' },
+    { t: 'Your voice matters', d: 'Collective action and voting for climate policies creates far more change than individual habits alone.' }
+  ].forEach(h => {
+    const c = document.createElement('div');
+    c.className = 'fact-card';
+    c.innerHTML = '<strong>' + h.t + '</strong>' + h.d;
+    fc.appendChild(c);
+  });
+}
+
+startQuiz();
+</script>
+</body>
+</html>
